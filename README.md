@@ -4,6 +4,9 @@ Port Rust mandiri dari backend + scheduler `cron.nazuaf.com` (aslinya berjalan d
 
 > **Catatan target deploy:** Port ini dirancang untuk **server mandiri** (VPS/VM/container Linux) dengan SQLite lokal dan scheduler Tokio in-process, **bukan** Cloudflare Workers.
 
+> [!WARNING]
+> **Jangan ekspos versi Axum ini ke publik.** Ini bukan yang melayani `cron.nazuaf.com` (yang live adalah versi Rust Cloudflare Worker, codebase terpisah). Audit keamanan 13 Desember 2026 menemukan versi ini belum aman untuk internet publik: registrasi terbuka tanpa rate limit atau kuota job, validasi URL job menerima `localhost`/IP privat/link-local (SSRF ke jaringan internal, termasuk lewat redirect), token reset password dicetak ke log, cookie sesi tanpa `Secure`, dan unit systemd contoh berjalan sebagai `root` tanpa hardening. Jalankan hanya untuk pemakaian pribadi dengan bind `127.0.0.1`. Jangan pasang tunnel, reverse proxy publik, atau bind `0.0.0.0` sebelum semua itu diperbaiki: blokir target privat/metadata dan periksa ulang redirect, rate limit + kuota, hentikan pencetakan token reset ke log, dan jalankan service sebagai user non-root dengan hardening systemd.
+
 ## Build & Jalankan
 
 Pastikan toolchain Rust tersedia (`~/.cargo/bin`):
